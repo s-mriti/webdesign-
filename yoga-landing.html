@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PranaFlow — Yoga & Healthcare Professionals</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+<style>
+  :root {
+    --sage: #7a9e7e;
+    --sage-light: #b5ceb8;
+    --sage-dark: #4a6e50;
+    --sand: #e8dcc8;
+    --sand-light: #f5f0e8;
+    --sand-dark: #c9b99a;
+    --terracotta: #c4714a;
+    --deep: #1a2420;
+    --cream: #faf7f2;
+    --gold: #c9a84c;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: auto; overflow-x: hidden; }
+
+  body {
+    background: var(--deep);
+    color: var(--cream);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--sage-light);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, background 0.3s, width 0.3s, height 0.3s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(181,206,184,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s, border-color 0.3s;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.5rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    mix-blend-mode: normal;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: var(--cream);
+    text-decoration: none;
+    opacity: 0;
+  }
+  .nav-links {
+    display: flex; gap: 2.5rem; list-style: none;
+    opacity: 0;
+  }
+  .nav-links a {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(250,247,242,0.7);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--sage-light); }
+
+  .nav-cta {
+    opacity: 0;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--deep);
+    background: var(--sage-light);
+    padding: 0.6rem 1.4rem;
+    border-radius: 2rem;
+    text-decoration: none;
+    transition: background 0.3s;
+  }
+  .nav-cta:hover { background: var(--sage); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    background: var(--deep);
+  }
+
+  /* 3D mandala canvas */
+  .hero-canvas {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    perspective: 800px;
+    pointer-events: none;
+  }
+
+  .mandala-3d {
+    position: relative;
+    width: 700px; height: 700px;
+    transform-style: preserve-3d;
+    animation: rotateMandala 40s linear infinite;
+  }
+
+  @keyframes rotateMandala {
+    from { transform: rotateY(0deg) rotateX(12deg); }
+    to { transform: rotateY(360deg) rotateX(12deg); }
+  }
+
+  .mandala-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(181,206,184,0.12);
+    animation: pulsering 4s ease-in-out infinite;
+  }
+  .mandala-ring:nth-child(1) { transform: scale(0.95); border-color: rgba(201,168,76,0.1); animation-delay: 0s; }
+  .mandala-ring:nth-child(2) { transform: scale(0.75); border-color: rgba(181,206,184,0.15); animation-delay: 0.5s; }
+  .mandala-ring:nth-child(3) { transform: scale(0.55); border-color: rgba(196,113,74,0.12); animation-delay: 1s; }
+  .mandala-ring:nth-child(4) { transform: scale(0.35); border-color: rgba(201,168,76,0.18); animation-delay: 1.5s; }
+  .mandala-ring:nth-child(5) { transform: scale(0.18); border-color: rgba(181,206,184,0.25); animation-delay: 2s; }
+
+  @keyframes pulsering {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  /* Floating petal shapes */
+  .petal-container {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    transform-style: preserve-3d;
+  }
+  .petal {
+    position: absolute;
+    width: 140px; height: 200px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    border: 1px solid rgba(181,206,184,0.15);
+    transform-origin: center bottom;
+    background: radial-gradient(ellipse at 50% 20%, rgba(122,158,126,0.06), transparent 70%);
+  }
+  .petal:nth-child(1) { transform: rotate(0deg) translateY(-200px); }
+  .petal:nth-child(2) { transform: rotate(45deg) translateY(-200px); }
+  .petal:nth-child(3) { transform: rotate(90deg) translateY(-200px); }
+  .petal:nth-child(4) { transform: rotate(135deg) translateY(-200px); }
+  .petal:nth-child(5) { transform: rotate(180deg) translateY(-200px); }
+  .petal:nth-child(6) { transform: rotate(225deg) translateY(-200px); }
+  .petal:nth-child(7) { transform: rotate(270deg) translateY(-200px); }
+  .petal:nth-child(8) { transform: rotate(315deg) translateY(-200px); }
+
+  /* Sanskrit dots */
+  .dot-ring {
+    position: absolute;
+    width: 500px; height: 500px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .dot-ring span {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: var(--gold);
+    border-radius: 50%;
+    opacity: 0.4;
+    top: 50%; left: 50%;
+  }
+
+  /* Floating yoga pose SVGs in background */
+  .bg-pose {
+    position: absolute;
+    opacity: 0.04;
+    pointer-events: none;
+  }
+  .bg-pose-1 { top: 10%; left: 5%; width: 180px; transform: rotate(-15deg); }
+  .bg-pose-2 { top: 50%; right: 5%; width: 200px; transform: rotate(10deg); }
+  .bg-pose-3 { bottom: 10%; left: 20%; width: 150px; transform: rotate(5deg); }
+
+  /* Hero text */
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    max-width: 900px;
+    padding: 0 2rem;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--sage-light);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 9vw, 8rem);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--sage-light);
+  }
+  .hero-title .terracotta { color: var(--terracotta); }
+
+  .hero-subtitle {
+    font-size: 1rem;
+    font-weight: 300;
+    color: rgba(250,247,242,0.6);
+    margin-top: 2rem;
+    max-width: 500px;
+    margin-left: auto; margin-right: auto;
+    line-height: 1.8;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .hero-actions {
+    margin-top: 3rem;
+    display: flex; gap: 1rem; justify-content: center;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  .btn-primary {
+    padding: 1rem 2.2rem;
+    background: var(--sage);
+    color: var(--deep);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: none; border-radius: 3rem; cursor: none;
+    text-decoration: none;
+    transition: background 0.3s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--sage-light); transform: translateY(-2px); }
+  .btn-secondary {
+    padding: 1rem 2.2rem;
+    background: transparent;
+    color: var(--cream);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 1px solid rgba(250,247,242,0.25);
+    border-radius: 3rem; cursor: none;
+    text-decoration: none;
+    transition: border-color 0.3s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-secondary:hover { border-color: var(--sage-light); transform: translateY(-2px); }
+
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    opacity: 0;
+  }
+  .scroll-hint span { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(250,247,242,0.4); }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, rgba(181,206,184,0.5), transparent);
+    animation: scrollpulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollpulse { 0%,100% { opacity: 0.3; transform: scaleY(0.8); } 50% { opacity: 1; transform: scaleY(1); } }
+
+  /* SECTION: Benefits */
+  .section-benefits {
+    min-height: 100vh;
+    padding: 10rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section-benefits::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 80% 50%, rgba(122,158,126,0.08), transparent);
+    pointer-events: none;
+  }
+
+  .benefits-header {
+    max-width: 600px;
+    margin: 0 auto 6rem;
+    text-align: center;
+  }
+
+  .label-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sage-light);
+    border: 1px solid rgba(181,206,184,0.3);
+    padding: 0.35rem 1rem;
+    border-radius: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .section-title em { font-style: italic; color: var(--sage-light); }
+
+  .benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .benefit-card {
+    padding: 3rem 2.5rem;
+    border: 1px solid rgba(250,247,242,0.06);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.4s;
+    transform-style: preserve-3d;
+    opacity: 0;
+    transform: translateY(60px);
+  }
+  .benefit-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(122,158,126,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .benefit-card:hover { border-color: rgba(181,206,184,0.2); }
+  .benefit-card:hover::before { opacity: 1; }
+
+  .benefit-icon {
+    width: 56px; height: 56px;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+
+  .benefit-num {
+    font-family: var(--font-display);
+    font-size: 4rem;
+    font-weight: 300;
+    color: rgba(181,206,184,0.1);
+    position: absolute; top: 1rem; right: 1.5rem;
+    line-height: 1;
+  }
+
+  .benefit-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 0.75rem;
+    color: var(--cream);
+  }
+  .benefit-desc {
+    font-size: 0.875rem;
+    line-height: 1.8;
+    color: rgba(250,247,242,0.55);
+    font-weight: 300;
+  }
+
+  /* COURSES SECTION */
+  .section-courses {
+    padding: 8rem 3rem;
+    position: relative;
+  }
+
+  .courses-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    max-width: 1100px;
+    margin: 0 auto 5rem;
+  }
+  .courses-intro-text { max-width: 500px; }
+  .courses-intro p {
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: rgba(250,247,242,0.55);
+    font-weight: 300;
+    margin-top: 1rem;
+  }
+
+  .horizontal-track {
+    display: flex;
+    gap: 1.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    perspective: 1000px;
+  }
+
+  .course-card {
+    flex: 0 0 320px;
+    border: 1px solid rgba(250,247,242,0.08);
+    border-radius: 1rem;
+    overflow: hidden;
+    transition: transform 0.4s, border-color 0.4s;
+    transform-origin: bottom center;
+    opacity: 0;
+    transform: rotateY(-20deg) translateX(80px);
+  }
+  .course-card:hover {
+    border-color: rgba(181,206,184,0.25);
+    transform: rotateY(0deg) translateY(-8px) !important;
+  }
+
+  .course-visual {
+    height: 220px;
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .course-visual svg { width: 100%; height: 100%; }
+
+  .course-badge {
+    position: absolute; top: 1rem; left: 1rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.75rem;
+    border-radius: 2rem;
+    font-weight: 500;
+  }
+  .badge-pro { background: rgba(201,168,76,0.2); color: var(--gold); }
+  .badge-new { background: rgba(196,113,74,0.2); color: var(--terracotta); }
+  .badge-cert { background: rgba(122,158,126,0.2); color: var(--sage-light); }
+
+  .course-body {
+    padding: 1.5rem;
+  }
+  .course-level {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sage-light);
+    margin-bottom: 0.5rem;
+  }
+  .course-name {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+  .course-meta {
+    display: flex; gap: 1rem;
+    font-size: 0.78rem;
+    color: rgba(250,247,242,0.45);
+    margin-top: 1rem;
+  }
+  .course-meta span { display: flex; align-items: center; gap: 0.3rem; }
+
+  /* TESTIMONIALS / PARALLAX */
+  .section-parallax {
+    position: relative;
+    height: 80vh;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  .parallax-bg {
+    position: absolute; inset: -20%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(122,158,126,0.12), transparent);
+  }
+
+  /* Large floating lotus */
+  .lotus-3d {
+    width: 600px; height: 600px;
+    position: relative;
+    transform-style: preserve-3d;
+  }
+
+  .parallax-quote {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    max-width: 800px;
+    padding: 0 3rem;
+  }
+  .parallax-quote blockquote {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.25;
+    color: var(--cream);
+    margin-bottom: 2rem;
+  }
+  .parallax-quote cite {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sage-light);
+    font-style: normal;
+  }
+
+  /* STATS */
+  .section-stats {
+    padding: 8rem 3rem;
+    background: rgba(181,206,184,0.04);
+    position: relative;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .stat-item {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 4.5rem;
+    font-weight: 300;
+    color: var(--sage-light);
+    line-height: 1;
+    display: block;
+  }
+  .stat-suffix {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    color: var(--terracotta);
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(250,247,242,0.45);
+    margin-top: 0.75rem;
+    display: block;
+  }
+
+  /* PROFESSIONALS SECTION */
+  .section-professionals {
+    padding: 8rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .professionals-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    align-items: center;
+  }
+
+  /* 3D Sphere Visualization */
+  .sphere-container {
+    perspective: 800px;
+    display: flex; align-items: center; justify-content: center;
+    height: 500px;
+  }
+  .sphere-3d {
+    width: 400px; height: 400px;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: sphereRotate 20s linear infinite;
+  }
+  @keyframes sphereRotate {
+    from { transform: rotateY(0deg) rotateX(15deg); }
+    to { transform: rotateY(360deg) rotateX(15deg); }
+  }
+  .sphere-orbit {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(181,206,184,0.1);
+    transform-style: preserve-3d;
+  }
+  .orbit-1 { transform: rotateX(70deg); }
+  .orbit-2 { transform: rotateX(70deg) rotateY(45deg); }
+  .orbit-3 { transform: rotateX(70deg) rotateY(90deg); }
+  .orbit-4 { transform: rotateY(70deg); }
+  .orbit-5 { transform: rotateY(70deg) rotateX(45deg); }
+
+  .sphere-node {
+    position: absolute;
+    width: 10px; height: 10px;
+    background: var(--sage-light);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 20px rgba(181,206,184,0.4);
+  }
+
+  /* Floating dots on sphere */
+  .sphere-dot {
+    position: absolute;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--sage);
+    opacity: 0.6;
+  }
+
+  .professionals-content { }
+  .professionals-list {
+    margin-top: 3rem;
+    list-style: none;
+    display: flex; flex-direction: column; gap: 1.5rem;
+  }
+  .prof-item {
+    display: flex; gap: 1.5rem; align-items: flex-start;
+    padding: 1.5rem;
+    border: 1px solid rgba(250,247,242,0.06);
+    border-radius: 0.75rem;
+    transition: border-color 0.3s;
+    opacity: 0;
+    transform: translateX(60px);
+  }
+  .prof-item:hover { border-color: rgba(181,206,184,0.2); }
+  .prof-icon-wrap {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: rgba(122,158,126,0.12);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .prof-text h4 {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 400;
+    margin-bottom: 0.3rem;
+  }
+  .prof-text p {
+    font-size: 0.83rem;
+    line-height: 1.7;
+    color: rgba(250,247,242,0.5);
+    font-weight: 300;
+  }
+
+  /* PRICING */
+  .section-pricing {
+    padding: 8rem 3rem;
+    background: rgba(0,0,0,0.2);
+  }
+  .pricing-header {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto 5rem;
+  }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .pricing-card {
+    padding: 2.5rem;
+    border: 1px solid rgba(250,247,242,0.08);
+    border-radius: 1rem;
+    position: relative;
+    transition: transform 0.3s, border-color 0.3s;
+    opacity: 0;
+    transform: translateY(50px) scale(0.95);
+  }
+  .pricing-card:hover { transform: translateY(-6px) scale(1) !important; }
+  .pricing-card.featured {
+    border-color: rgba(122,158,126,0.4);
+    background: rgba(122,158,126,0.05);
+  }
+  .pricing-card.featured::before {
+    content: 'Most Popular';
+    position: absolute; top: -12px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: var(--sage);
+    color: var(--deep);
+    padding: 0.3rem 1rem;
+    border-radius: 2rem;
+    white-space: nowrap;
+  }
+  .price-plan { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sage-light); margin-bottom: 1rem; }
+  .price-amount {
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--cream);
+  }
+  .price-amount sup { font-size: 1.2rem; vertical-align: super; }
+  .price-period { font-size: 0.8rem; color: rgba(250,247,242,0.4); margin-top: 0.25rem; margin-bottom: 2rem; }
+  .price-features { list-style: none; margin-bottom: 2rem; }
+  .price-features li {
+    display: flex; align-items: center; gap: 0.75rem;
+    font-size: 0.85rem;
+    color: rgba(250,247,242,0.65);
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(250,247,242,0.04);
+  }
+  .price-features li::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--sage);
+    flex-shrink: 0;
+  }
+  .price-btn {
+    width: 100%;
+    padding: 0.9rem;
+    border-radius: 3rem;
+    border: 1px solid rgba(250,247,242,0.2);
+    background: transparent;
+    color: var(--cream);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .price-btn:hover { background: rgba(181,206,184,0.1); border-color: rgba(181,206,184,0.4); }
+  .pricing-card.featured .price-btn {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: var(--deep);
+  }
+  .pricing-card.featured .price-btn:hover { background: var(--sage-light); }
+
+  /* TESTIMONIALS */
+  .section-testimonials {
+    padding: 8rem 3rem;
+    position: relative;
+  }
+  .testimonials-track {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .testi-card {
+    padding: 2.5rem;
+    border: 1px solid rgba(250,247,242,0.07);
+    border-radius: 1rem;
+    position: relative;
+    opacity: 0;
+    transform: translateY(50px);
+    transition: border-color 0.3s;
+  }
+  .testi-card:hover { border-color: rgba(181,206,184,0.2); }
+  .testi-quote-mark {
+    font-family: var(--font-display);
+    font-size: 5rem;
+    line-height: 0.5;
+    color: rgba(181,206,184,0.15);
+    margin-bottom: 1rem;
+  }
+  .testi-text {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.7;
+    color: rgba(250,247,242,0.8);
+    margin-bottom: 2rem;
+  }
+  .testi-author {
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .testi-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+  .testi-name { font-size: 0.88rem; font-weight: 500; }
+  .testi-role { font-size: 0.75rem; color: rgba(250,247,242,0.45); margin-top: 0.1rem; }
+
+  /* CTA SECTION */
+  .section-cta {
+    padding: 10rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .section-cta::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(122,158,126,0.1), transparent);
+    pointer-events: none;
+  }
+  .cta-ring-1, .cta-ring-2, .cta-ring-3 {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(181,206,184,0.08);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .cta-ring-1 { width: 500px; height: 500px; }
+  .cta-ring-2 { width: 700px; height: 700px; border-color: rgba(181,206,184,0.05); }
+  .cta-ring-3 { width: 900px; height: 900px; border-color: rgba(181,206,184,0.03); }
+  .cta-content { position: relative; z-index: 5; max-width: 700px; margin: 0 auto; }
+  .cta-title {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    opacity: 0; transform: translateY(40px);
+  }
+  .cta-title em { font-style: italic; color: var(--sage-light); }
+  .cta-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    color: rgba(250,247,242,0.5);
+    line-height: 1.8;
+    margin-bottom: 3rem;
+    opacity: 0; transform: translateY(30px);
+  }
+  .cta-form {
+    display: flex;
+    max-width: 420px; margin: 0 auto;
+    gap: 0;
+    border: 1px solid rgba(250,247,242,0.15);
+    border-radius: 3rem;
+    overflow: hidden;
+    opacity: 0; transform: translateY(30px);
+    background: rgba(250,247,242,0.04);
+  }
+  .cta-form input {
+    flex: 1;
+    background: transparent;
+    border: none; outline: none;
+    padding: 1rem 1.5rem;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    color: var(--cream);
+  }
+  .cta-form input::placeholder { color: rgba(250,247,242,0.3); }
+  .cta-form button {
+    padding: 0.8rem 1.5rem;
+    background: var(--sage);
+    border: none;
+    border-radius: 3rem;
+    margin: 4px;
+    color: var(--deep);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: background 0.3s;
+    white-space: nowrap;
+  }
+  .cta-form button:hover { background: var(--sage-light); }
+
+  /* FOOTER */
+  footer {
+    padding: 4rem 3rem;
+    border-top: 1px solid rgba(250,247,242,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-logo {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: rgba(250,247,242,0.5);
+  }
+  .footer-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+  .footer-links a {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(250,247,242,0.3);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--sage-light); }
+  .footer-copy { font-size: 0.75rem; color: rgba(250,247,242,0.25); }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed; top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--sage), var(--gold));
+    z-index: 200;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  /* Noise overlay */
+  .noise {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0.02;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 256px 256px;
+  }
+
+  @media (max-width: 768px) {
+    .benefits-grid, .stats-grid, .pricing-grid, .testimonials-track { grid-template-columns: 1fr; }
+    .professionals-wrapper { grid-template-columns: 1fr; }
+    .courses-intro { flex-direction: column; gap: 1rem; }
+    .horizontal-track { flex-wrap: wrap; }
+    .course-card { flex: 0 0 100%; }
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .section-benefits, .section-courses, .section-parallax, .section-stats, .section-professionals, .section-pricing, .section-testimonials, .section-cta { padding: 5rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="progress-bar" id="progressBar"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a href="#" class="nav-logo" id="navLogo">PranaFlow</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#courses">Courses</a></li>
+    <li><a href="#professionals">For Professionals</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <a href="#" class="nav-cta" id="navCta">Begin Practice</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-canvas">
+    <div class="mandala-3d">
+      <div class="mandala-ring"></div>
+      <div class="mandala-ring"></div>
+      <div class="mandala-ring"></div>
+      <div class="mandala-ring"></div>
+      <div class="mandala-ring"></div>
+      <div class="petal-container">
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+        <div class="petal"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating yoga figure SVGs -->
+  <svg class="bg-pose bg-pose-1" viewBox="0 0 120 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="60" cy="20" r="12" stroke="white" stroke-width="1.5"/>
+    <path d="M60 32 L60 90 M60 90 L30 130 M60 90 L90 130 M60 60 L25 45 M60 60 L95 45" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>
+  <svg class="bg-pose bg-pose-2" viewBox="0 0 140 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="70" cy="20" r="12" stroke="white" stroke-width="1.5"/>
+    <path d="M70 32 L70 80 M70 80 L40 120 M70 80 L100 140 M70 55 L30 40 M70 55 L120 70" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>
+  <svg class="bg-pose bg-pose-3" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="70" cy="18" r="11" stroke="white" stroke-width="1.5"/>
+    <path d="M70 29 L70 85 M70 85 L45 130 M70 85 L95 130 M70 55 L20 55 M70 55 L120 55" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow" id="heroEyebrow">Elevate Your Practice. Transform Lives.</div>
+    <h1 class="hero-title" id="heroTitle">
+      <em>Yoga</em> for<br>
+      Healthcare<br>
+      <span class="terracotta">Professionals</span>
+    </h1>
+    <p class="hero-subtitle" id="heroSubtitle">
+      Evidence-based yoga education, therapeutic tools, and professional development designed for doctors, physiotherapists, and wellness experts.
+    </p>
+    <div class="hero-actions" id="heroActions">
+      <a href="#courses" class="btn-primary">Explore Courses</a>
+      <a href="#professionals" class="btn-secondary">For Professionals</a>
+    </div>
+  </div>
+
+  <div class="scroll-hint" id="scrollHint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section class="section-benefits" id="benefits">
+  <div class="benefits-header">
+    <div class="label-tag">Why PranaFlow</div>
+    <h2 class="section-title">Science meets <em>ancient wisdom</em></h2>
+  </div>
+  <div class="benefits-grid">
+    <div class="benefit-card" data-benefit>
+      <div class="benefit-num">01</div>
+      <div class="benefit-icon">
+        <svg viewBox="0 0 56 56" fill="none">
+          <circle cx="28" cy="28" r="20" stroke="#7a9e7e" stroke-width="1.5"/>
+          <path d="M28 10 C28 10 14 20 14 30 C14 37.7 20.3 44 28 44 C35.7 44 42 37.7 42 30 C42 20 28 10 28 10Z" stroke="#b5ceb8" stroke-width="1" fill="none"/>
+          <circle cx="28" cy="28" r="4" fill="#7a9e7e"/>
+        </svg>
+      </div>
+      <h3 class="benefit-title">Clinical Integration</h3>
+      <p class="benefit-desc">Seamlessly integrate yoga therapy into your clinical practice with evidence-based protocols developed by medical and yoga experts.</p>
+    </div>
+    <div class="benefit-card" data-benefit>
+      <div class="benefit-num">02</div>
+      <div class="benefit-icon">
+        <svg viewBox="0 0 56 56" fill="none">
+          <rect x="8" y="8" width="40" height="40" rx="8" stroke="#7a9e7e" stroke-width="1.5"/>
+          <path d="M18 28 L24 34 L38 22" stroke="#b5ceb8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h3 class="benefit-title">CPD Accredited</h3>
+      <p class="benefit-desc">All courses carry professional development credits recognized by leading healthcare bodies worldwide. Advance your credentials while expanding your practice.</p>
+    </div>
+    <div class="benefit-card" data-benefit>
+      <div class="benefit-num">03</div>
+      <div class="benefit-icon">
+        <svg viewBox="0 0 56 56" fill="none">
+          <path d="M28 10 L48 20 L48 36 C48 44 38 50 28 52 C18 50 8 44 8 36 L8 20 Z" stroke="#7a9e7e" stroke-width="1.5" fill="none"/>
+          <path d="M20 28 C20 24 24 20 28 20 C32 20 36 24 36 28 C36 32 32 36 28 36 C24 36 20 32 20 28Z" stroke="#b5ceb8" stroke-width="1" fill="none"/>
+        </svg>
+      </div>
+      <h3 class="benefit-title">Therapeutic Protocols</h3>
+      <p class="benefit-desc">Access 200+ condition-specific yoga protocols for musculoskeletal, mental health, cardiovascular, and oncology patient care.</p>
+    </div>
+    <div class="benefit-card" data-benefit>
+      <div class="benefit-num">04</div>
+      <div class="benefit-icon">
+        <svg viewBox="0 0 56 56" fill="none">
+          <circle cx="28" cy="20" r="8" stroke="#7a9e7e" stroke-width="1.5"/>
+          <path d="M14 48 C14 38 20 34 28 34 C36 34 42 38 42 48" stroke="#7a9e7e" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+          <circle cx="44" cy="20" r="6" stroke="#b5ceb8" stroke-width="1"/>
+          <path d="M50 40 C50 33 46 30 44 30" stroke="#b5ceb8" stroke-width="1" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3 class="benefit-title">Expert Community</h3>
+      <p class="benefit-desc">Connect with 12,000+ yoga-medicine professionals through live sessions, peer groups, and collaborative case studies.</p>
+    </div>
+    <div class="benefit-card" data-benefit>
+      <div class="benefit-num">05</div>
+      <div class="benefit-icon">
+        <svg viewBox="0 0 56 56" fill="none">
+          <path d="M10 28 Q18 10 28 14 Q38 18 28 28 Q18 38 28 42 Q38 46 46 28" stroke="#7a9e7e" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+          <circle cx="28" cy="28" r="3" fill="#c9a84c"/>
+        </svg>
+      </div>
+      <h3 class="benefit-title">Breathwork Science</h3>
+      <p class="benefit-desc">Master pranayama and breathwork techniques backed by autonomic nervous system research to optimize patient outcomes.</p>
+    </div>
+    <div class="benefit-card" data-benefit>
+      <div class="benefit-num">06</div>
+      <div class="benefit-icon">
+        <svg viewBox="0 0 56 56" fill="none">
+          <rect x="10" y="18" width="36" height="24" rx="4" stroke="#7a9e7e" stroke-width="1.5"/>
+          <path d="M18 30 L24 24 L30 28 L36 22" stroke="#b5ceb8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <circle cx="36" cy="22" r="2" fill="#c4714a"/>
+        </svg>
+      </div>
+      <h3 class="benefit-title">Outcome Tracking</h3>
+      <p class="benefit-desc">Built-in assessment tools and patient progress tracking to measure and document therapeutic yoga outcomes in your practice.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COURSES -->
+<section class="section-courses" id="courses">
+  <div class="courses-intro">
+    <div class="courses-intro-text">
+      <div class="label-tag">Curriculum</div>
+      <h2 class="section-title">Specialized <em>learning paths</em></h2>
+      <p>Each course is co-created by yoga masters and medical specialists for real-world clinical application.</p>
+    </div>
+    <a href="#" class="btn-secondary">View All 48 Courses</a>
+  </div>
+  <div class="horizontal-track" id="courseTrack">
+    <!-- Course 1 -->
+    <div class="course-card" data-course>
+      <div class="course-visual" style="background: linear-gradient(135deg, #1a2e26, #2a4438);">
+        <svg viewBox="0 0 320 220" fill="none">
+          <circle cx="160" cy="110" r="60" stroke="rgba(181,206,184,0.15)" stroke-width="1"/>
+          <circle cx="160" cy="110" r="40" stroke="rgba(181,206,184,0.1)" stroke-width="1"/>
+          <!-- Lotus pose figure -->
+          <circle cx="160" cy="68" r="14" stroke="#7a9e7e" stroke-width="1.5"/>
+          <path d="M160 82 L160 118 M130 108 L190 108 M145 135 L155 118 M175 135 L165 118" stroke="#7a9e7e" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M140 100 C140 88 148 84 160 84 C172 84 180 88 180 100" stroke="#b5ceb8" stroke-width="1" fill="none"/>
+          <!-- Meditation dots -->
+          <circle cx="130" cy="90" r="3" fill="#c9a84c" opacity="0.6"/>
+          <circle cx="190" cy="90" r="3" fill="#c9a84c" opacity="0.6"/>
+          <circle cx="160" cy="58" r="2" fill="#b5ceb8" opacity="0.5"/>
+        </svg>
+        <span class="course-badge badge-pro">Pro</span>
+      </div>
+      <div class="course-body">
+        <div class="course-level">Medical Yoga Therapy</div>
+        <div class="course-name">Yoga for Chronic Pain Management</div>
+        <div class="course-meta">
+          <span>⏱ 32 hours</span>
+          <span>★ 4.9</span>
+          <span>↗ 1,240 enrolled</span>
+        </div>
+      </div>
+    </div>
+    <!-- Course 2 -->
+    <div class="course-card" data-course>
+      <div class="course-visual" style="background: linear-gradient(135deg, #2e1a1a, #4a2a2a);">
+        <svg viewBox="0 0 320 220" fill="none">
+          <!-- Warrior pose figure -->
+          <circle cx="160" cy="55" r="13" stroke="#c4714a" stroke-width="1.5"/>
+          <path d="M160 68 L160 108" stroke="#c4714a" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M120 85 L200 85" stroke="#c4714a" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M160 108 L130 145 M160 108 L190 155" stroke="#c4714a" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Energy lines -->
+          <path d="M100 60 Q160 40 220 60" stroke="rgba(196,113,74,0.2)" stroke-width="1" fill="none"/>
+          <path d="M95 80 Q160 55 225 80" stroke="rgba(196,113,74,0.15)" stroke-width="1" fill="none"/>
+          <circle cx="120" cy="85" r="5" fill="#c4714a" opacity="0.4"/>
+          <circle cx="200" cy="85" r="5" fill="#c4714a" opacity="0.4"/>
+        </svg>
+        <span class="course-badge badge-new">New</span>
+      </div>
+      <div class="course-body">
+        <div class="course-level">Orthopaedic Rehabilitation</div>
+        <div class="course-name">Yoga in Post-Surgical Recovery</div>
+        <div class="course-meta">
+          <span>⏱ 24 hours</span>
+          <span>★ 4.8</span>
+          <span>↗ 843 enrolled</span>
+        </div>
+      </div>
+    </div>
+    <!-- Course 3 -->
+    <div class="course-card" data-course>
+      <div class="course-visual" style="background: linear-gradient(135deg, #1a1e2e, #2a3044);">
+        <svg viewBox="0 0 320 220" fill="none">
+          <!-- Tree pose / balance figure -->
+          <circle cx="160" cy="52" r="13" stroke="#b5ceb8" stroke-width="1.5"/>
+          <path d="M160 65 L160 120" stroke="#b5ceb8" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M160 85 L125 70 M160 85 L195 70" stroke="#b5ceb8" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M160 120 L160 165 M160 140 L140 160" stroke="#b5ceb8" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Breath waves -->
+          <path d="M80 110 Q100 100 120 110 Q140 120 160 110 Q180 100 200 110 Q220 120 240 110" stroke="rgba(181,206,184,0.3)" stroke-width="1" fill="none"/>
+          <path d="M80 125 Q100 115 120 125 Q140 135 160 125 Q180 115 200 125 Q220 135 240 125" stroke="rgba(181,206,184,0.2)" stroke-width="1" fill="none"/>
+        </svg>
+        <span class="course-badge badge-cert">Certified</span>
+      </div>
+      <div class="course-body">
+        <div class="course-level">Mental Health & Neuroscience</div>
+        <div class="course-name">Yoga for Anxiety & Depression</div>
+        <div class="course-meta">
+          <span>⏱ 40 hours</span>
+          <span>★ 5.0</span>
+          <span>↗ 2,105 enrolled</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARALLAX QUOTE -->
+<section class="section-parallax" id="parallaxSection">
+  <div class="parallax-bg" id="parallaxBg">
+    <!-- Animated lotus background -->
+    <svg width="600" height="600" viewBox="0 0 600 600" fill="none" style="opacity:0.06; position:absolute;">
+      <g transform="translate(300,300)">
+        <ellipse rx="80" ry="150" stroke="#7a9e7e" stroke-width="0.5" transform="rotate(0)"/>
+        <ellipse rx="80" ry="150" stroke="#7a9e7e" stroke-width="0.5" transform="rotate(30)"/>
+        <ellipse rx="80" ry="150" stroke="#7a9e7e" stroke-width="0.5" transform="rotate(60)"/>
+        <ellipse rx="80" ry="150" stroke="#7a9e7e" stroke-width="0.5" transform="rotate(90)"/>
+        <ellipse rx="80" ry="150" stroke="#7a9e7e" stroke-width="0.5" transform="rotate(120)"/>
+        <ellipse rx="80" ry="150" stroke="#7a9e7e" stroke-width="0.5" transform="rotate(150)"/>
+        <circle r="30" stroke="#c9a84c" stroke-width="0.5"/>
+        <circle r="60" stroke="#c9a84c" stroke-width="0.5" opacity="0.5"/>
+      </g>
+    </svg>
+  </div>
+  <div class="parallax-quote" id="parallaxQuote">
+    <blockquote>"Yoga is the journey of the self, through the self, to the self."</blockquote>
+    <cite>The Bhagavad Gita — Foundation of Therapeutic Practice</cite>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="section-stats" id="stats">
+  <div class="stats-grid">
+    <div class="stat-item" data-stat>
+      <span class="stat-num"><span class="counter" data-target="12">0</span><span class="stat-suffix">K+</span></span>
+      <span class="stat-label">Certified Professionals</span>
+    </div>
+    <div class="stat-item" data-stat>
+      <span class="stat-num"><span class="counter" data-target="48">0</span></span>
+      <span class="stat-label">Accredited Courses</span>
+    </div>
+    <div class="stat-item" data-stat>
+      <span class="stat-num"><span class="counter" data-target="94">0</span><span class="stat-suffix">%</span></span>
+      <span class="stat-label">Patient Improvement Rate</span>
+    </div>
+    <div class="stat-item" data-stat>
+      <span class="stat-num"><span class="counter" data-target="32">0</span></span>
+      <span class="stat-label">Countries Reached</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROFESSIONALS -->
+<section class="section-professionals" id="professionals">
+  <div class="professionals-wrapper">
+    <div class="sphere-container">
+      <div class="sphere-3d" id="sphere3d">
+        <div class="sphere-orbit orbit-1">
+          <div class="sphere-node" style="top:0;left:50%"></div>
+          <div class="sphere-node" style="top:50%;left:0"></div>
+          <div class="sphere-node" style="bottom:0;left:50%"></div>
+        </div>
+        <div class="sphere-orbit orbit-2">
+          <div class="sphere-node" style="top:0;left:50%;background:#c4714a;box-shadow:0 0 15px rgba(196,113,74,0.5)"></div>
+          <div class="sphere-node" style="top:50%;right:0;background:#c9a84c;box-shadow:0 0 15px rgba(201,168,76,0.5)"></div>
+        </div>
+        <div class="sphere-orbit orbit-3">
+          <div class="sphere-node" style="top:0;left:50%;background:#b5ceb8"></div>
+          <div class="sphere-node" style="bottom:0;right:0;background:#b5ceb8"></div>
+        </div>
+        <div class="sphere-orbit orbit-4">
+          <div class="sphere-node" style="top:30%;left:50%;background:#c9a84c;box-shadow:0 0 15px rgba(201,168,76,0.4)"></div>
+        </div>
+        <div class="sphere-orbit orbit-5">
+          <div class="sphere-node" style="top:50%;right:20%;background:#c4714a;box-shadow:0 0 15px rgba(196,113,74,0.4)"></div>
+        </div>
+        <!-- Center -->
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+          <div style="width:60px;height:60px;border-radius:50%;border:1px solid rgba(181,206,184,0.3);display:flex;align-items:center;justify-content:center;">
+            <div style="width:30px;height:30px;border-radius:50%;background:rgba(122,158,126,0.2);border:1px solid rgba(181,206,184,0.5);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="professionals-content">
+      <div class="label-tag">Designed For</div>
+      <h2 class="section-title">Built for<br><em>every healer</em></h2>
+      <ul class="professionals-list">
+        <li class="prof-item" data-prof>
+          <div class="prof-icon-wrap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="#7a9e7e" stroke-width="1.5"/>
+              <path d="M12 8V16M8 12H16" stroke="#b5ceb8" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="prof-text">
+            <h4>Medical Doctors & Specialists</h4>
+            <p>Integrate yoga prescriptions into treatment plans with condition-specific protocols for oncology, cardiology, neurology, and more.</p>
+          </div>
+        </li>
+        <li class="prof-item" data-prof>
+          <div class="prof-icon-wrap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="6" r="4" stroke="#7a9e7e" stroke-width="1.5"/>
+              <path d="M8 14C6 15 4 17 4 20H20C20 17 18 15 16 14" stroke="#7a9e7e" stroke-width="1.5"/>
+              <path d="M10 18L12 16L14 18" stroke="#b5ceb8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="prof-text">
+            <h4>Physiotherapists & Osteopaths</h4>
+            <p>Enhance rehabilitation with yoga-based movement therapy. Reduce recovery times and improve long-term patient mobility outcomes.</p>
+          </div>
+        </li>
+        <li class="prof-item" data-prof>
+          <div class="prof-icon-wrap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3C8 3 4 7 4 11C4 15 8 21 12 21C16 21 20 15 20 11C20 7 16 3 12 3Z" stroke="#7a9e7e" stroke-width="1.5"/>
+              <circle cx="12" cy="11" r="3" stroke="#b5ceb8" stroke-width="1"/>
+            </svg>
+          </div>
+          <div class="prof-text">
+            <h4>Psychologists & Therapists</h4>
+            <p>Somatic-based yoga techniques for trauma-informed care, anxiety, PTSD, and stress-related disorders in your mental health practice.</p>
+          </div>
+        </li>
+        <li class="prof-item" data-prof>
+          <div class="prof-icon-wrap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="3" width="16" height="18" rx="2" stroke="#7a9e7e" stroke-width="1.5"/>
+              <path d="M8 7H16M8 11H16M8 15H12" stroke="#b5ceb8" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="prof-text">
+            <h4>Yoga Teachers & Wellness Coaches</h4>
+            <p>Elevate your teaching with clinical foundations. Become a Registered Yoga Therapist with our internationally accredited programs.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section-pricing" id="pricing">
+  <div class="pricing-header">
+    <div class="label-tag">Invest in Mastery</div>
+    <h2 class="section-title">Flexible plans for <em>every path</em></h2>
+  </div>
+  <div class="pricing-grid">
+    <div class="pricing-card" data-price>
+      <div class="price-plan">Practitioner</div>
+      <div class="price-amount"><sup>$</sup>79</div>
+      <div class="price-period">per month</div>
+      <ul class="price-features">
+        <li>Access to 15 foundational courses</li>
+        <li>Monthly live Q&A sessions</li>
+        <li>Community forum access</li>
+        <li>Basic patient assessment tools</li>
+        <li>Certificate of completion</li>
+      </ul>
+      <button class="price-btn">Get Started</button>
+    </div>
+    <div class="pricing-card featured" data-price>
+      <div class="price-plan">Clinical Pro</div>
+      <div class="price-amount"><sup>$</sup>149</div>
+      <div class="price-period">per month</div>
+      <ul class="price-features">
+        <li>All 48 accredited courses</li>
+        <li>Weekly live specialist clinics</li>
+        <li>Full CPD credit system</li>
+        <li>Advanced patient tools & tracking</li>
+        <li>Peer supervision groups</li>
+        <li>Priority certification support</li>
+      </ul>
+      <button class="price-btn">Begin Journey</button>
+    </div>
+    <div class="pricing-card" data-price>
+      <div class="price-plan">Institution</div>
+      <div class="price-amount" style="font-size:2rem;padding-top:0.5rem;">Custom</div>
+      <div class="price-period">team pricing</div>
+      <ul class="price-features">
+        <li>Unlimited team members</li>
+        <li>Custom curriculum design</li>
+        <li>Dedicated account manager</li>
+        <li>LMS integration</li>
+        <li>White-label options</li>
+        <li>Outcomes reporting suite</li>
+      </ul>
+      <button class="price-btn">Contact Sales</button>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section-testimonials" id="testimonials">
+  <div style="text-align:center;max-width:600px;margin:0 auto 4rem;">
+    <div class="label-tag">Voices</div>
+    <h2 class="section-title">Trusted by <em>healers worldwide</em></h2>
+  </div>
+  <div class="testimonials-track">
+    <div class="testi-card" data-testi>
+      <div class="testi-quote-mark">"</div>
+      <p class="testi-text">PranaFlow transformed how I approach chronic pain patients. The clinical protocols are evidence-based and immediately applicable. My patients' outcomes have improved dramatically.</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:rgba(122,158,126,0.15);color:#7a9e7e;">DR</div>
+        <div>
+          <div class="testi-name">Dr. Riya Sharma</div>
+          <div class="testi-role">Rheumatologist, Mumbai</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card" data-testi>
+      <div class="testi-quote-mark">"</div>
+      <p class="testi-text">The breathwork science module alone was worth every penny. I now prescribe pranayama protocols for anxiety and the results are measurable and consistent across my practice.</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:rgba(196,113,74,0.15);color:#c4714a;">LM</div>
+        <div>
+          <div class="testi-name">Laura Mitchell</div>
+          <div class="testi-role">Clinical Psychologist, London</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card" data-testi>
+      <div class="testi-quote-mark">"</div>
+      <p class="testi-text">As a physiotherapist, PranaFlow bridged the gap between movement science and yoga beautifully. The post-surgical recovery protocols are now central to my rehabilitation programs.</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:rgba(201,168,76,0.15);color:#c9a84c;">KP</div>
+        <div>
+          <div class="testi-name">Dr. Kenji Patil</div>
+          <div class="testi-role">Sports Physiotherapist, Tokyo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section-cta" id="cta">
+  <div class="cta-ring-1"></div>
+  <div class="cta-ring-2"></div>
+  <div class="cta-ring-3"></div>
+  <div class="cta-content">
+    <h2 class="cta-title" id="ctaTitle">Begin your <em>healing journey</em> today</h2>
+    <p class="cta-sub" id="ctaSub">Join 12,000+ healthcare professionals already transforming patient care with therapeutic yoga. First 14 days free, no commitment required.</p>
+    <div class="cta-form" id="ctaForm">
+      <input type="email" placeholder="Your professional email">
+      <button>Start Free Trial</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">PranaFlow</div>
+  <ul class="footer-links">
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Terms</a></li>
+    <li><a href="#">Contact</a></li>
+    <li><a href="#">Accreditation</a></li>
+  </ul>
+  <div class="footer-copy">© 2025 PranaFlow. All rights reserved.</div>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0;
+let ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top = mouseY + 'px';
+});
+
+function animateRing() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  cursorRing.style.left = ringX + 'px';
+  cursorRing.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px';
+    cursor.style.height = '20px';
+    cursorRing.style.width = '60px';
+    cursorRing.style.height = '60px';
+    cursorRing.style.borderColor = 'rgba(181,206,184,0.8)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px';
+    cursor.style.height = '12px';
+    cursorRing.style.width = '40px';
+    cursorRing.style.height = '40px';
+    cursorRing.style.borderColor = 'rgba(181,206,184,0.5)';
+  });
+});
+
+// Progress bar
+ScrollTrigger.create({
+  start: 0,
+  end: 'max',
+  onUpdate: self => {
+    gsap.set('#progressBar', { scaleX: self.progress });
+  }
+});
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      gsap.to(window, { duration: 1.2, scrollTo: target, ease: 'power3.inOut' });
+    }
+  });
+});
+
+// HERO ANIMATIONS
+const heroTl = gsap.timeline({ delay: 0.3 });
+heroTl
+  .to('#navLogo', { opacity: 1, duration: 1, ease: 'power2.out' }, 0)
+  .to('#navLinks', { opacity: 1, duration: 1, ease: 'power2.out' }, 0.2)
+  .to('#navCta', { opacity: 1, duration: 1, ease: 'power2.out' }, 0.3)
+  .to('#heroEyebrow', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, 0.4)
+  .to('#heroTitle', { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out' }, 0.6)
+  .to('#heroSubtitle', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, 1.0)
+  .to('#heroActions', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, 1.2)
+  .to('#scrollHint', { opacity: 1, duration: 1, ease: 'power2.out' }, 1.6);
+
+// Nav background on scroll
+ScrollTrigger.create({
+  start: '100px top',
+  onEnter: () => gsap.to('nav', { background: 'rgba(26,36,32,0.9)', backdropFilter: 'blur(20px)', duration: 0.5 }),
+  onLeaveBack: () => gsap.to('nav', { background: 'transparent', backdropFilter: 'none', duration: 0.5 })
+});
+
+// BENEFITS
+gsap.utils.toArray('[data-benefit]').forEach((card, i) => {
+  gsap.to(card, {
+    opacity: 1, y: 0, duration: 0.8,
+    ease: 'power3.out',
+    delay: i * 0.1,
+    scrollTrigger: { trigger: card, start: 'top 85%', toggleActions: 'play none none reverse' }
+  });
+});
+
+// 3D tilt on benefit cards
+document.querySelectorAll('[data-benefit]').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    gsap.to(card, { rotateY: x * 12, rotateX: -y * 12, duration: 0.4, ease: 'power2.out', transformPerspective: 800 });
+  });
+  card.addEventListener('mouseleave', () => {
+    gsap.to(card, { rotateY: 0, rotateX: 0, duration: 0.6, ease: 'elastic.out(1, 0.5)' });
+  });
+});
+
+// COURSES
+gsap.utils.toArray('[data-course]').forEach((card, i) => {
+  gsap.to(card, {
+    opacity: 1, rotateY: 0, x: 0, duration: 1,
+    ease: 'power3.out',
+    delay: i * 0.2,
+    scrollTrigger: { trigger: '#courseTrack', start: 'top 80%', toggleActions: 'play none none reverse' }
+  });
+});
+
+// PARALLAX
+gsap.to('#parallaxBg', {
+  y: -100,
+  scrollTrigger: { trigger: '#parallaxSection', start: 'top bottom', end: 'bottom top', scrub: 1 }
+});
+
+gsap.fromTo('#parallaxQuote',
+  { opacity: 0, scale: 0.9 },
+  { opacity: 1, scale: 1, duration: 1.2,
+    scrollTrigger: { trigger: '#parallaxSection', start: 'top 70%', toggleActions: 'play none none reverse' }
+  }
+);
+
+// Parallax quote 3D depth
+ScrollTrigger.create({
+  trigger: '#parallaxSection',
+  start: 'top bottom',
+  end: 'bottom top',
+  scrub: 1,
+  onUpdate: self => {
+    const progress = self.progress;
+    gsap.set('#parallaxQuote', {
+      rotateX: (progress - 0.5) * 10,
+      z: progress * 50
+    });
+  }
+});
+
+// STATS COUNTER
+gsap.utils.toArray('[data-stat]').forEach((stat, i) => {
+  gsap.to(stat, {
+    opacity: 1, y: 0, duration: 0.8, delay: i * 0.15,
+    scrollTrigger: { trigger: stat, start: 'top 85%', toggleActions: 'play none none reverse' }
+  });
+  const counter = stat.querySelector('.counter');
+  if (counter) {
+    const target = parseInt(counter.dataset.target);
+    let triggered = false;
+    ScrollTrigger.create({
+      trigger: stat, start: 'top 85%',
+      onEnter: () => {
+        if (!triggered) {
+          triggered = true;
+          gsap.to({ val: 0 }, {
+            val: target, duration: 2.5, ease: 'power2.out',
+            onUpdate: function() { counter.textContent = Math.round(this.targets()[0].val); }
+          });
+        }
+      }
+    });
+  }
+});
+
+// PROFESSIONALS
+gsap.utils.toArray('[data-prof]').forEach((item, i) => {
+  gsap.to(item, {
+    opacity: 1, x: 0, duration: 0.8, delay: i * 0.15,
+    scrollTrigger: { trigger: item, start: 'top 85%', toggleActions: 'play none none reverse' }
+  });
+});
+
+// PRICING
+gsap.utils.toArray('[data-price]').forEach((card, i) => {
+  gsap.to(card, {
+    opacity: 1, y: 0, scale: 1, duration: 0.8, delay: i * 0.15,
+    scrollTrigger: { trigger: card, start: 'top 85%', toggleActions: 'play none none reverse' }
+  });
+});
+
+// 3D tilt pricing cards
+document.querySelectorAll('[data-price]').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    gsap.to(card, { rotateY: x * 8, rotateX: -y * 8, duration: 0.4, ease: 'power2.out', transformPerspective: 600 });
+  });
+  card.addEventListener('mouseleave', () => {
+    gsap.to(card, { rotateY: 0, rotateX: 0, duration: 0.6, ease: 'elastic.out(1, 0.5)' });
+  });
+});
+
+// TESTIMONIALS
+gsap.utils.toArray('[data-testi]').forEach((card, i) => {
+  gsap.to(card, {
+    opacity: 1, y: 0, duration: 0.8, delay: i * 0.15,
+    scrollTrigger: { trigger: card, start: 'top 85%', toggleActions: 'play none none reverse' }
+  });
+});
+
+// CTA
+gsap.to('#ctaTitle', {
+  opacity: 1, y: 0, duration: 1,
+  scrollTrigger: { trigger: '#ctaTitle', start: 'top 80%', toggleActions: 'play none none reverse' }
+});
+gsap.to('#ctaSub', {
+  opacity: 1, y: 0, duration: 1, delay: 0.2,
+  scrollTrigger: { trigger: '#ctaSub', start: 'top 80%', toggleActions: 'play none none reverse' }
+});
+gsap.to('#ctaForm', {
+  opacity: 1, y: 0, duration: 1, delay: 0.4,
+  scrollTrigger: { trigger: '#ctaForm', start: 'top 85%', toggleActions: 'play none none reverse' }
+});
+
+// CTA rings pulse
+gsap.to('.cta-ring-1', { scale: 1.05, duration: 3, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+gsap.to('.cta-ring-2', { scale: 1.04, duration: 4, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1 });
+gsap.to('.cta-ring-3', { scale: 1.03, duration: 5, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 2 });
+
+// Horizontal parallax scrolling feel on courses
+ScrollTrigger.create({
+  trigger: '#courseTrack',
+  start: 'top bottom',
+  end: 'bottom top',
+  scrub: 1,
+  onUpdate: self => {
+    gsap.set('#courseTrack', {
+      x: (0.5 - self.progress) * 60
+    });
+  }
+});
+
+// Mandala responsive to scroll
+ScrollTrigger.create({
+  trigger: '#hero',
+  start: 'top top',
+  end: 'bottom top',
+  scrub: 1,
+  onUpdate: self => {
+    gsap.set('.mandala-3d', { y: self.progress * 150 });
+  }
+});
+
+// Floating poses parallax
+gsap.to('.bg-pose-1', {
+  y: -80, rotation: -10,
+  scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 2 }
+});
+gsap.to('.bg-pose-2', {
+  y: -60, rotation: 15,
+  scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 1.5 }
+});
+gsap.to('.bg-pose-3', {
+  y: -100, rotation: 0,
+  scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 2.5 }
+});
+
+// Sphere responds to scroll
+ScrollTrigger.create({
+  trigger: '#professionals',
+  start: 'top bottom',
+  end: 'bottom top',
+  scrub: 1,
+  onUpdate: self => {
+    gsap.set('#sphere3d', { rotationX: 15 + self.progress * 30 });
+  }
+});
+
+// Section entrance animations with 3D depth
+gsap.utils.toArray('.section-title').forEach(title => {
+  gsap.from(title, {
+    opacity: 0, y: 50, rotateX: 20,
+    duration: 1, ease: 'power3.out',
+    scrollTrigger: { trigger: title, start: 'top 85%', toggleActions: 'play none none reverse' }
+  });
+});
+
+gsap.utils.toArray('.label-tag').forEach(tag => {
+  gsap.from(tag, {
+    opacity: 0, scale: 0.8, y: 20,
+    duration: 0.6, ease: 'back.out(1.7)',
+    scrollTrigger: { trigger: tag, start: 'top 88%', toggleActions: 'play none none reverse' }
+  });
+});
+
+// Grain animation
+const grainStyle = document.createElement('style');
+grainStyle.textContent = `
+@keyframes grain { 0%,100%{transform:translate(0,0)} 10%{transform:translate(-2%,-3%)} 20%{transform:translate(3%,1%)} 30%{transform:translate(-1%,4%)} 40%{transform:translate(2%,-2%)} 50%{transform:translate(-3%,2%)} 60%{transform:translate(1%,-4%)} 70%{transform:translate(4%,3%)} 80%{transform:translate(-2%,1%)} 90%{transform:translate(3%,-1%)} }
+.noise { animation: grain 0.5s steps(1) infinite; }
+`;
+document.head.appendChild(grainStyle);
+</script>
+</body>
+</html>
